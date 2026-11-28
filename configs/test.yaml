@@ -1,0 +1,15 @@
+# Prediction and evaluation (labels optional).
+checkpoint: weights/PathoVerse  # Released or fine-tuned model directory
+backbone: Qwen/Qwen3.5-9B  # Model ID or local path; null uses checkpoint setting
+data:
+  path: examples/predict.json
+  max_length: 256000
+  load_patch: true
+  test_crop_size: 96  # Center crop side in KEEP grid cells; null uses the full grid
+test:
+  strategy: fsdp  # fsdp: sharded; ddp: replicated
+  output: runs/prediction
+  batch_size: 32  # Per GPU
+  workers: 0
+  max_new_tokens: 32
+  seed: 42

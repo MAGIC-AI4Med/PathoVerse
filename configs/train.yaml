@@ -1,0 +1,47 @@
+# Fine-tune a checkpoint; preserve its architecture and feature encoders.
+# Shared options for both training templates.
+model:
+  backbone: Qwen/Qwen3.5-9B  # Model ID or local checkpoint directory
+  # Main training forward; prompt context uses SDPA.
+  attention_backend: sdpa  # Untested alternatives: eager, flash_attention_2 (requires flash-attn)
+  gradient_checkpointing: true
+  # family_only: family LoRA; shared_only: shared LoRA; alignment: custom modules.
+  # all: all LoRA + custom modules; full: also train Qwen text, not its unused vision tower.
+  # full: FP32 parameters, BF16 autocast, full checkpoints.
+  trainable: family_only
+  # Optional loss/dropout overrides: use the keys in train_from_scratch.yaml.
+data:
+  cache_dir: .cache  # Data and sampler cache
+  path: data/train.jsonl
+  max_length: 256000
+  load_patch: true
+  crop_scale: [0.25, 0.5]  # Random training crop area ratio
+  crop_ratio: [0.8, 1.2]
+  max_crop_cells: 9216  # Maximum training crop area in grid cells
+sampling:  # Advanced defaults: pathoverse/config.py; saved to resolved_config.json.
+  family_weights: {mcqa: 0.35, regression: 0.62, survival: 0.03}  # Relative task weights
+  subfamily_weights_by_family:
+    regression: {RNA: 0.25, protein: 0.40, immune_infil: 0.35}
+  balance_mcqa_labels: true
+  max_unit_repeats_per_epoch: 3  # Repeat quota before fallback
+train:
+  strategy: fsdp  # fsdp: sharded; ddp: replicated
+  output: runs/finetune
+  init_from: weights/PathoVerse  # Model checkpoint directory
+  resume_from: null  # Step directory; init_from: null; same config/GPU count
+  epochs: 1
+  max_steps: null  # null uses the epoch schedule
+  batch_size: 8  # Per GPU
+  gradient_accumulation: 1  # Effective batch = batch_size × GPUs × accumulation
+  learning_rate: 1.0e-06
+  vision_lr_multiplier: 0.05  # Relative LR for visual modules
+  family_lr_multiplier: 1.0  # Relative LR for task LoRA
+  weight_decay: 0.1
+  betas: [0.9, 0.999]
+  warmup_ratio: 0.1
+  grad_clip: 1.0
+  workers: 8
+  save_every: 500
+  keep_checkpoints: 10
+  log_every: 10
+  seed: 42

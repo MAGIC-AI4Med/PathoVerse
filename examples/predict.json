@@ -1,0 +1,83 @@
+[
+  {
+    "id": "tumor_grade::test::540::main_DX",
+    "category": "mcqa::tumor_grade",
+    "route_family": "morphology_clinicopathology",
+    "project": "TCGA-LGG",
+    "image": [
+      "examples/features/features_keep.h5"
+    ],
+    "wsi_features": [
+      "examples/features/slide_features_chief.h5",
+      "examples/features/slide_features_gigapath.h5",
+      "examples/features/slide_features_titan.h5",
+      "examples/features/slide_features_prism.h5"
+    ],
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<QUESTION>\nWhat is the tumor grade?\n<CHOICES>\nA) G1\nB) G2\nC) G3\nD) G4\n<image>"
+      },
+      {
+        "from": "gpt",
+        "value": ""
+      }
+    ],
+    "regression_targets": null,
+    "survival_targets": null
+  },
+  {
+    "id": "rna_pathway_Adaptive_Immunity::test::812::main_DX",
+    "category": "regression::rna_pathway_Adaptive_Immunity",
+    "route_family": "transcriptomic_program",
+    "project": "TCGA-LGG",
+    "image": [
+      "examples/features/features_keep.h5"
+    ],
+    "wsi_features": [
+      "examples/features/slide_features_chief.h5",
+      "examples/features/slide_features_gigapath.h5",
+      "examples/features/slide_features_titan.h5",
+      "examples/features/slide_features_prism.h5"
+    ],
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<QUESTION>\nWhat is the predicted value of Adaptive Immunity RNA pathway?\n<image>"
+      },
+      {
+        "from": "gpt",
+        "value": "<REG>"
+      }
+    ],
+    "regression_targets": null,
+    "survival_targets": null
+  },
+  {
+    "id": "os::test::8669::r0::survival_DX",
+    "category": "survival::os",
+    "route_family": "outcome",
+    "project": "TCGA-LGG",
+    "image": [
+      "examples/features/features_keep.h5"
+    ],
+    "wsi_features": [
+      "examples/features/slide_features_chief.h5",
+      "examples/features/slide_features_gigapath.h5",
+      "examples/features/slide_features_titan.h5",
+      "examples/features/slide_features_prism.h5"
+    ],
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<QUESTION>\nWhat is the Overall Survival for this patient?\n<image>"
+      },
+      {
+        "from": "gpt",
+        "value": "<SRV>"
+      }
+    ],
+    "regression_targets": null,
+    "survival_targets": null
+  }
+]

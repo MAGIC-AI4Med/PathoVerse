@@ -1,0 +1,66 @@
+# Initialize PathoVerse task modules from a Qwen backbone (no PathoVerse checkpoint).
+# See train.yaml for shared options.
+model:
+  backbone: Qwen/Qwen3.5-9B
+  attention_backend: sdpa
+  trainable: all
+  gradient_checkpointing: true
+  wsi_sources: [titan, prism, gigapath, chief]  # Slide feature encoders, in model order
+  resampler:
+    patch_dim: 768  # KEEP embedding dimension
+    resampler_dim: 2048
+    num_query: 8
+    num_layers: 2
+    num_heads: 16
+    dropout: 0.2
+    use_local_conv: true
+    query_init_std: 0.5
+  lora:  # null disables LoRA
+    rank: 64
+    alpha: 64
+    family_rank: 64  # Scalar or per-family mapping (also family_alpha)
+    family_alpha: 64
+    dropout: 0.1
+  head_scaling: [0, 0, 0]  # Hidden multipliers: regression, survival, WSI projector
+  prompt_context_layer: auto
+  survival_intervals: 6  # Must match the target interval bins
+  survival_dropout: 0.6
+  wsi_dropout: 0.3
+  patch_dropout: 0.2
+  wsi_modality_dropout: 0.2
+  loss_weights: [8.0, 0.5, 0.03]  # Language modeling, regression, survival
+data:
+  cache_dir: .cache
+  path: data/train.json
+  max_length: 256000
+  load_patch: true
+  crop_scale: [0.25, 0.5]
+  crop_ratio: [0.8, 1.2]
+  max_crop_cells: 9216
+sampling:
+  family_weights: {mcqa: 0.35, regression: 0.62, survival: 0.03}
+  subfamily_weights_by_family:
+    regression: {RNA: 0.25, protein: 0.40, immune_infil: 0.35}
+  balance_mcqa_labels: true
+  max_unit_repeats_per_epoch: 3
+train:
+  strategy: fsdp
+  output: runs/train_from_scratch
+  init_from: null
+  resume_from: null
+  epochs: 1
+  max_steps: null
+  batch_size: 8
+  gradient_accumulation: 1
+  learning_rate: 0.000001
+  vision_lr_multiplier: 0.05
+  family_lr_multiplier: 1.0
+  weight_decay: 0.1
+  betas: [0.9, 0.999]
+  warmup_ratio: 0.1
+  grad_clip: 1.0
+  workers: 8
+  save_every: 500
+  keep_checkpoints: 10
+  log_every: 10
+  seed: 42
